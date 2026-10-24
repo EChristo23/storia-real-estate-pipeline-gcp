@@ -11,6 +11,11 @@
 -- while a listing keeps appearing, stays put once it stops) — so a listing is
 -- only active if its last_seen matches the most recent run, not merely if a
 -- row exists at all.
+--
+-- county / city are derived from the `locations` array (reverseGeocoding),
+-- where the first level is the county and the second level is the locality
+-- of any type (county_capital, municipality, town, sector, commune). Rows
+-- loaded before `locations` existed fall back to the legacy flat columns.
 
 with ranked as (
     select
@@ -20,7 +25,18 @@ with ranked as (
 ),
 
 latest as (
-    select * except (rn)
+    select
+        * except (rn, county, city, commune),
+        coalesce(
+            (select l.name from unnest(locations) as l where l.level = 'county' limit 1),
+            county
+        ) as county,
+        coalesce(
+            (select l.name from unnest(locations) as l
+             where l.level in ('county_capital', 'municipality', 'town', 'sector', 'commune')
+             limit 1),
+            city
+        ) as city
     from ranked
     where rn = 1
 ),

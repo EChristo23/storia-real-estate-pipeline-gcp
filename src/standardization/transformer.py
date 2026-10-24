@@ -154,6 +154,7 @@ class Transformer:
         street = (location.get('address') or {}).get('street') or {}
         listing['street_name'] = street.get('name') if isinstance(street, dict) else None
         geo_locs = (location.get('reverseGeocoding') or {}).get('locations') or []
+        listing['locations'] = [{'level': d.get('locationLevel'), 'name': d.get('name')} for d in geo_locs]  # keep all levels
         listing['county'] = next((l['name'] for l in geo_locs if l.get('locationLevel') == 'county'), None)
         listing['city'] = next((l['name'] for l in geo_locs if l.get('locationLevel') in ('county_capital', 'city')), None)
         listing['commune'] = next((l['name'] for l in geo_locs if l.get('locationLevel') in ('commune', 'village')), None)

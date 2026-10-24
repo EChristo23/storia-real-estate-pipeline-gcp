@@ -77,6 +77,13 @@ LISTING_SCHEMA = [
     bigquery.SchemaField("street_name", "STRING", mode="NULLABLE"),
     bigquery.SchemaField("latitude",    "FLOAT",  mode="NULLABLE"),
     bigquery.SchemaField("longitude",   "FLOAT",  mode="NULLABLE"),
+    bigquery.SchemaField(
+        "locations", "RECORD", mode="REPEATED",
+        fields=[
+            bigquery.SchemaField("level", "STRING", mode="NULLABLE"),  # reverseGeocoding: locationLevel
+            bigquery.SchemaField("name",  "STRING", mode="NULLABLE"),
+        ],
+    ),  # reverseGeocoding.locations[]
     bigquery.SchemaField("county",      "STRING", mode="NULLABLE"),  # reverseGeocoding: locationLevel=county
     bigquery.SchemaField("city",        "STRING", mode="NULLABLE"),  # reverseGeocoding: locationLevel=city/county_capital
     bigquery.SchemaField("commune",     "STRING", mode="NULLABLE"),  # reverseGeocoding: locationLevel=commune
