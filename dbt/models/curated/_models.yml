@@ -1,0 +1,18 @@
+models:
+  - name: listings_curated
+    columns:
+      - name: id
+        data_tests:
+          - unique
+          - not_null
+  - name: contacts_curated
+    columns:
+      - name: listing_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                field: id
+                to: ref('listings_curated')
+

@@ -7,9 +7,11 @@ import logging
 
 from google.api_core.exceptions import GoogleAPIError
 from google.cloud import bigquery, storage
+from requests.adapters import HTTPAdapter
 
 logger = logging.getLogger(__name__)
 PARTITION_SIZE = 500
+_DOWNLOAD_WORKERS = 20
 
 class Transformer:
     def __init__(self, config, type):
@@ -21,6 +23,10 @@ class Transformer:
     
     def set_storage_client(self):
         self.storage_client = storage.Client()
+        # The default requests pool keeps 10 connections per host; size it to the
+        # download thread count so fetch_and_transform doesn't discard connections.
+        adapter = HTTPAdapter(pool_connections=_DOWNLOAD_WORKERS, pool_maxsize=_DOWNLOAD_WORKERS)
+        self.storage_client._http.mount("https://", adapter)
 
     def set_bigquery_client(self):
         self.bigquery_client = bigquery.Client()
@@ -190,7 +196,7 @@ class Transformer:
         '''Downloads and transforms a batch of blobs concurrently. Returns (listing_rows, contact_rows).'''
         listings_list = []
         contacts_list = []
-        with ThreadPoolExecutor(max_workers=20) as executor:
+        with ThreadPoolExecutor(max_workers=_DOWNLOAD_WORKERS) as executor:
             futures = {executor.submit(self.read_blob, name): name for name in blob_names}
             for future in as_completed(futures):
                 blob_name = futures[future]

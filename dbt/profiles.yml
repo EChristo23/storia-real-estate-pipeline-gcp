@@ -1,7 +1,14 @@
 storia_real_estate:
-  target: dev
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
   outputs:
     dev:
+      type: bigquery
+      method: oauth
+      project: real-estate-465112
+      dataset: curated_dev
+      location: EU
+      threads: 4
+    prod:
       type: bigquery
       method: oauth
       project: real-estate-465112
